@@ -1,0 +1,10 @@
+/package/
+/build/
+/dist/
+*.pdb
+*.lib
+*.exe
+*.dll
+*.asi
+*.log
+*.zip

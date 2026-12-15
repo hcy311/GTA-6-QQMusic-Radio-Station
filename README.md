@@ -4,7 +4,7 @@
 
 **适配版 3.4**　·　Windows 64 位　·　Custom Radio 1.7.3　·　VISE 0.5.0
 
-[构建与安装](qqmusic/README.md) · [适配源码](qqmusic/) · [上游仓库](https://github.com/kunaiss/GTA-6-Custom-Radio-Station)
+[开始使用](#开始使用) · [默认键位](#默认键位) · [常用设置](#常用设置) · [其他音源](#其他音源) · [常见问题](#常见问题) · [构建与安装](qqmusic/README.md) · [适配源码](qqmusic/) · [上游仓库](https://github.com/kunaiss/GTA-6-Custom-Radio-Station)
 
 ## 游戏中
 
@@ -26,10 +26,59 @@
 
 耳机播放目前属于实验功能。步行时，插件通过角色附近 1.5 米内的电台判断是否正在使用耳机，靠近其他正在播放 Custom 的设备也可能触发。
 
+## 默认键位
+
+选中 **Custom** 后，打开电台轮盘使用下表中的手柄按键。键盘切歌和切换音源可以在轮盘关闭时使用，快退和快进需要打开轮盘。表中的「—」表示默认未绑定。
+
+| 操作 | 键盘 | Xbox 手柄 | PlayStation 手柄 |
+| --- | --- | --- | --- |
+| 下一首 / 上一首 | `End` / `Home` | 方向键 ↑ / ↓ | 方向键 ↑ / ↓ |
+| 播放 / 暂停 | `Pause` | — | — |
+| 降低 / 提高音量 | `-` / `=` | B / Y | ○ / △ |
+| 下一个音源 | `Page Down` | X | □ |
+| 上一个音源 | `Page Up` | — | — |
+| 快退 / 快进 | `U` / `O` | 已停用 | 已停用 |
+
+**扳机提示与实际功能有差异。** 上图沿用了原版的 LT / RT 提示，3.4 版已关闭 LT / RT 和 L2 / R2 的快退、快进功能，避免踩油门或刹车时误触。键盘默认每次跳转 5 秒，能否生效取决于 QQ 音乐客户端是否支持系统进度控制。
+
+手柄音量键每次默认调节 5 个百分点，原生电台和 Custom 分别记忆音量。键盘音量键只调节 Custom。若修改过键位，请以自己的配置为准。
+
+## 常用设置
+
+等存档加载完成，打开**暂停菜单 → 自定义电台设置（Custom Radio Settings）**。入口通常在游戏设置下方，找不到时可查看暂停画面左下角。
+
+| 想要调整的内容 | 操作方法 |
+| --- | --- |
+| 关闭轮盘后也能用手柄切歌 | 进入高级设置，找到常驻手柄快捷键（Controller - Anytime），自行绑定。默认未分配。 |
+| 手柄图标显示不对 | 在外观设置里切换 Xbox 或 PlayStation 图标。这里只改变提示，不会重新映射按键。 |
+| 切出游戏时暂停 | 在播放设置里开启「失去焦点时暂停」。默认切换窗口会继续播放。 |
+| 更换台标 | 将正方形 `logo.png` 放到 `radio.ini` 同一目录，建议使用 256 × 256 像素，重启游戏生效。 |
+| 歌词过早或过晚 | 修改 `lyrics.ini` 的 `delay_ms`，默认 800 毫秒。歌词出现太早就调大，太晚就调小，有效范围为 -2000 到 4000。 |
+
+## 其他音源
+
+原版还支持本地音乐、YouTube、YouTube Music 和 Plex。用「下一个音源」切换播放来源，用「下一首」切换当前来源里的歌曲。插件会记住上次选择的音源。
+
+- **本地音乐**可放进电台目录的 `music` 文件夹。插件会扫描子文件夹，支持 MP3、FLAC、WAV、OGG、MP4、M4A、AAC 和 WMA。播放本地歌曲超过 3 秒后，按一次「上一首」会从头播放，再按一次才会回到前一首。
+- **在线视频和媒体库**需要另行配置，详见上游的 [YouTube 设置](https://github.com/kunaiss/GTA-6-Custom-Radio-Station/tree/84c47b9c5257a1446848b98671af5dcddb5d9f10#youtube-and-youtube-music)和 [Plex 设置](https://github.com/kunaiss/GTA-6-Custom-Radio-Station/tree/84c47b9c5257a1446848b98671af5dcddb5d9f10#plex)。
+- **QQ 音乐**使用原版的 Spotify 桌面音源位置，播放顺序由 QQ 音乐客户端管理。请保留配置中的 `spotify` 和 `custom_source_id=spotify`，不要手动改名。
+
+## 常见问题
+
+以下路径以独立运行器为例，电台目录为 `plugins/gta6-custom-radio/`。
+
+| 遇到的问题 | 优先检查 |
+| --- | --- |
+| 轮盘里没有 Custom | 下车再上车，查看电台目录下 `radio.log` 中以 `wheel:` 标记的记录。若没有日志，检查 `vise.log` 和两个插件的安装位置。 |
+| 选了 Custom 却没听到 QQ 音乐 | 确认电脑版能正常播放，再打开轮盘切换音源，直到中央显示 QQ MUSIC。保留 `game_sound=1` 以使用车载音效。 |
+| 歌名可见，但提示暂无歌词 | 本版只读取本机 QRC 缓存。先在 QQ 音乐中打开该曲歌词，纯音乐或没有匹配缓存的歌曲可能没有歌词。 |
+| 更新后 QQ 音乐功能消失 | 上游安装器会覆盖适配插件。先备份 `radio.ini`、`state.ini`、`lyrics.ini` 和个人音乐，再按[安装说明](qqmusic/README.md)恢复适配版。 |
+
 ## 来源与致谢
 
 | 项目 | 在本项目中的用途 |
 | --- | --- |
+| [mastersword64 / GTA6-FM](https://github.com/mastersword64/GTA6-FM) | 原版电台所基于的 PS5 项目。 |
 | [kunaiss / GTA-6-Custom-Radio-Station](https://github.com/kunaiss/GTA-6-Custom-Radio-Station/tree/84c47b9c5257a1446848b98671af5dcddb5d9f10) | 原版电台、Windows 媒体控制和进程音频采集。本分支将原有的 Spotify 桌面音源适配为 QQ 音乐。 |
 | [GotKiCry / QQMusicMonitor](https://github.com/GotKiCry/QQMusicMonitor) | 本地 QRC 歌词读取和解码参考。[MIT 许可](qqmusic/hud/qrc/LICENSE) |
 | [letilav0 / VISE](https://github.com/letilav0/VISE/releases/tag/v0.5.0) | 插件开发接口和游戏内 DX12 画布。[MIT 许可](qqmusic/hud/LICENSE-VISE.txt) |

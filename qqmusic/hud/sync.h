@@ -1,3 +1,10 @@
+#include "../lang.h"
+static int menuLocale;
+static const WCHAR *status_text(int lang,int loading){
+    if(lang==CN)return loading?L"正在加载歌词…":L"暂无歌词";
+    if(lang==TW)return loading?L"正在載入歌詞…":L"暫無歌詞";
+    return loading?L"Loading lyrics...":L"No lyrics available";
+}
 static volatile LONG lyricMode;
 static int seen=-1,row=-1,clockMs,clockLen,playing;
 static ULONGLONG pollAt,scanAt;
@@ -9,8 +16,8 @@ static void status_line(ULONGLONG now){
  int target=now-started<3000?LOADING:UNAVAILABLE;
  if(target!=row){
     Caption msg={0};int last=0;msg.visible=msg.revision=1;
-    wcscpy(msg.title,target==LOADING?L"正在加载歌词…":L"暂无歌词");
-    publish(&msg,&last);if(!last)return;row=target;
+    wcscpy(msg.title,status_text(menuLocale,target==LOADING));
+    msg.dimStatus=target==UNAVAILABLE;publish(&msg,&last);if(!last)return;row=target;
  }
  InterlockedExchange(&cutoff,0);InterlockedExchange(&visible,1);
 }
@@ -71,3 +78,5 @@ static void sync_line(Caption *c,int *last){
  InterlockedExchange(&cutoff,highlight(r,ms));
  InterlockedExchange(&visible,1);
 }
+
+

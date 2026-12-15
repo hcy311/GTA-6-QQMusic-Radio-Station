@@ -1,4 +1,4 @@
-# QQ 音乐电台 3.4 构建与安装
+# QQ 音乐电台 3.7 构建与安装
 
 ## 构建
 
@@ -12,8 +12,8 @@ pwsh -File .\qqmusic\Make.ps1 -Zip .\GTA6-Custom-Radio.zip
 
 ## 安装与播放
 
-1. 使用兼容的 Windows x64 运行器和 [VISE 0.5.0](https://github.com/letilav0/VISE/releases/tag/v0.5.0)。本项目不打包加载器。退出游戏，先备份原 plugins 目录，尤其是 radio.ini、state.ini 和自定义音乐。
-2. 将 dist/plugins 合并到运行器的 plugins 目录，确认 gta6-custom-radio.asi 与 qqradio-titles.asi 在同一级目录。原版自动安装器会覆盖主插件。
+1. 使用兼容的 Windows x64 运行器和 [VISE 0.5.0](https://github.com/letilav0/VISE/releases/tag/v0.5.0)。本地构建只生成插件，另有包含 VISE 的完整发布包。退出游戏，先备份原 plugins 目录，尤其是 radio.ini、state.ini 和自定义音乐。
+2. 将 dist/plugins 合并到运行器的 plugins 目录，确认 gta6-custom-radio.asi 与 qqradio-titles.asi 在同一级目录。同一目录还需保留 qqradio-cn37.dll、qqradio-tw37.dll 和 qqradio-en37.dll。
 3. 打开 QQ 音乐电脑版，播放一首歌后暂停，保留客户端运行。进入游戏，在车内切到 Custom，确认显示 QQ Music。配置里的 spotify 和 custom_source_id=spotify 是沿用的内部标识，请保留。
 4. 歌词从本机 QQMusicLyricNew 缓存读取。若提示暂无歌词，先在客户端打开该曲歌词。没有匹配的本地 QRC 时不向外部接口查询。可在 gta6-custom-radio/lyrics.ini 调整 delay_ms，默认 800，正值让歌词晚出现。
 5. 回退时退出游戏，移走两个适配插件，恢复备份。原版和 QQ 音乐版共用同一音源槽位。
@@ -26,3 +26,4 @@ pwsh -File .\qqmusic\Make.ps1 -Zip .\GTA6-Custom-Radio.zip
 - 本地歌词读取参考 [GotKiCry 的 QQMusicMonitor](https://github.com/GotKiCry/QQMusicMonitor)，将 QRC 读取逻辑适配为 C，移除封装层的导出指令并修正头文件保护宏。保留 [MIT 许可](hud/qrc/LICENSE) 和 [Brad Conte 的 DES 实现署名](hud/qrc/des.c)。
 - [VISE 0.5.0](https://github.com/letilav0/VISE/releases/tag/v0.5.0) 提供[插件接口](hud/vise.h)和[画布接口](hud/bridge.h)。参见 [MIT 许可](hud/LICENSE-VISE.txt)。
 - 解压代码使用 Mark Adler 的 [puff](https://github.com/madler/zlib/tree/v1.3.1/contrib/puff)，保留[原始许可声明](hud/qrc/puff.h)。
+

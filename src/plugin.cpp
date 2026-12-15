@@ -136,7 +136,7 @@ struct Config {
     int  start_station = 0;
     bool pause_unfocused = false;
     bool show_song = true;               // put the song playing on Custom in its wheel label
-    bool song_lines = true;              // the wheel's own song title / artist lines for Custom
+    bool song_lines = false;              // the wheel's own song title / artist lines for Custom
     std::string wheel_text = "{station}";   // Custom's wheel label while a song plays
     int  song_max_chars = 40;            // longest title / artist / song text on the wheel (0 = no limit)
     int  key_toggle = 0, key_pause = VK_PAUSE, key_next = VK_NEXT, key_prev = VK_PRIOR;
@@ -270,7 +270,7 @@ const char kDefaultIni[] =
     "pause_when_unfocused=0\n"
     "; wheel mode: 1 = show the song title and artist on the radio wheel's own song lines\n"
     "; (the smaller text under the station name), like the game's stations. Needs custom_text=1.\n"
-    "song_lines=1\n"
+    "song_lines=0\n"
     "; wheel mode: 1 = also put the song in Custom's name on the wheel (see wheel_text).\n"
     "; Needs custom_text=1.\n"
     "show_song=1\n"

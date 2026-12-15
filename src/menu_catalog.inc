@@ -17,7 +17,7 @@
 {"station_icon","Station icon","Wheel & appearance","-1","int","",-1,22,true,Tier::ini,"Chooses the built-in logo to use if a custom image is not loaded."},
 {"custom_logo","Custom logo filename","Wheel & appearance","logo.png","text","",0,0,true,Tier::ini,"Image in the radio folder. Leave blank to use the built-in icon.","Loaded at startup. Without a personal logo.png, the default uses the bundled CUSTOM artwork."},
 {"mute_game_radio","Mute game radio","Playback & volume","1","bool","",0,0,false,Tier::ini,"Quiets the car's built-in radio while the mod's own player is active."},
-{"song_lines","Show song details","Wheel & appearance","1","bool","",0,0,false,Tier::regular,"Show the song title and artist below the station name.","Reopen the radio wheel to see the change."},
+{"song_lines","Show song details","Wheel & appearance","0","bool","",0,0,false,Tier::regular,"Show the song title and artist below the station name.","Reopen the radio wheel to see the change."},
 {"show_song","Show song","Wheel & appearance","1","bool","",0,0,true,Tier::ini,"Allows song information in the main label via the wheel text template."},
 {"wheel_text","Wheel text template","Wheel & appearance","\"{station}\"","text","",0,0,false,Tier::ini,"Formats the main wheel label with station name, song or artist."},
 {"song_max_chars","Maximum title length","Wheel & appearance","40","int","",0,128,false,Tier::ini,"Limits wheel track text length. Zero removes the limit."},

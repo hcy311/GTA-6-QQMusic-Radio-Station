@@ -12,10 +12,11 @@
 #include "vise.h"
 static unsigned long long personalRadio;
 static int edges[520],station,radioOn,qq;
+#include "handoff.h"
 
 typedef struct {
     WCHAR title[520], artist[520];
-    int visible, paused, revision;
+    int visible, paused, revision, dimStatus;
     char partial[1024];
     unsigned used;
 } Caption;
@@ -38,6 +39,7 @@ static void parse(Caption *c,char *line) {
     if(!strcmp(s,"custom-radio: car radio on"))radioOn=1;
     if(!strcmp(s,"custom-radio: car radio off"))radioOn=0;
     if(strstr(s,"custom-radio: [")==s)qq=strstr(s,"[QQMusic] ")!=NULL;
+    transfer_event(s,GetTickCount64());
     if(!strcmp(s,"custom-radio: session started")){c->visible=0;c->title[0]=c->artist[0]=0;c->revision++;return;}
     if(!strcmp(s,"bar: shown")){c->visible=1;return;}
     if(!strcmp(s,"bar: hidden")){c->visible=0;return;}
@@ -148,3 +150,7 @@ static HBITMAP paint(const Caption *c,int w,int h,DWORD **pixels){
     }
     DeleteObject(temp);DeleteDC(dc);return out;
 }
+
+
+
+

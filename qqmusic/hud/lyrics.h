@@ -101,3 +101,4 @@ static int highlight(Row *r,int ms){
  }
  return edges[last];
 }
+

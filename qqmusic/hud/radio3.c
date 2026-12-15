@@ -13,7 +13,7 @@ static HANDLE quit,worker;
 static WCHAR path[MAX_PATH];
 static DWORD frame[W*H];
 static volatile LONG visible,firstDraw,failed,cutoff;
-static unsigned revision,uploaded;
+static unsigned revision,uploaded; static float frameAlpha=1,uploadedAlpha=1;
 static uint32_t canvas;
 static void publish(Caption *c,int *last){
     if(!c->visible || c->paused || !*c->title) InterlockedExchange(&visible,0);
@@ -27,7 +27,7 @@ static void publish(Caption *c,int *last){
             if(a)p[i]=(a<<24)|(((p[i]&255)*255+a/2)/a)*0x010101u;
         }
         AcquireSRWLockExclusive(&lock);
-        memcpy(frame,p,sizeof(frame));revision++;
+        frameAlpha=c->dimStatus?.35f:1.f; memcpy(frame,p,sizeof(frame));revision++;
         InterlockedExchange(&cutoff,0);
         ReleaseSRWLockExclusive(&lock);
         DeleteObject(image);*last=c->revision;
@@ -35,13 +35,17 @@ static void publish(Caption *c,int *last){
     InterlockedExchange(&visible,c->visible && !c->paused && *c->title);
 }
 #include "sync.h"
-#include "dialogue.h"
+#include "resume.h"
+#include "car.h"
+
 static DWORD WINAPI read_events(void *arg){
+    menuLocale=launcher_lang();
     setup_cache();
     WCHAR ini[MAX_PATH];wcscpy(ini,path);wcscpy(wcsrchr(ini,L'\\')+1,L"lyrics.ini");
     delay=(int)GetPrivateProfileIntW(L"lyrics",L"delay_ms",800,ini);
     if(delay < -2000||delay>4000)delay=800;
     Caption c={0};int last=-1;
+    int fresh=1;
     HANDLE file=INVALID_HANDLE_VALUE;
     while(WaitForSingleObject(quit,25)==WAIT_TIMEOUT){
         if(file==INVALID_HANDLE_VALUE){
@@ -57,8 +61,11 @@ static DWORD WINAPI read_events(void *arg){
         }
         if(!ok || GetFileAttributesW(path)==INVALID_FILE_ATTRIBUTES){
             CloseHandle(file);file=INVALID_HANDLE_VALUE;c=(Caption){0};last=-1;
+            hand=(Transfer){0};fresh=1;station=radioOn=qq=0;personalRadio=0;continue;
         }
         sync_line(&c,&last);
+        if(fresh){hand=(Transfer){0};fresh=0;} // never act on historical events
+        else check_transfer(&c);
     }
     stop_clock();if(file!=INVALID_HANDLE_VALUE)CloseHandle(file);
     return 0;
@@ -68,21 +75,21 @@ static void VISE_CALL draw(void *user,const vise_draw_api_v1 *api){
     if(!InterlockedCompareExchange(&visible,0,0))return;
     int lyric=lyricMode;
     static LONG lastLayout=-1;
-    int layout=lyric?dialogue_layout():0;
+    int layout=lyric?2:0;
     float w=0,h=0;b.get_viewport_size(b.ctx,&w,&h);
     if(w<320||h<180)return;
     if(!canvas)canvas=b.create_canvas(b.ctx,W,H);
     if(!canvas)goto error;
     if(TryAcquireSRWLockShared(&lock)){
-        if(uploaded!=revision && b.update_canvas(b.ctx,canvas,(uint8_t*)frame,sizeof(frame),W*4))uploaded=revision;
+        if(uploaded!=revision && b.update_canvas(b.ctx,canvas,(uint8_t*)frame,sizeof(frame),W*4)){uploaded=revision;uploadedAlpha=frameAlpha;}
         int ready=uploaded==revision;
         ReleaseSRWLockShared(&lock);
         if(!ready)goto error;
     }else if(!uploaded)return;
     if(lyric!=lyricMode||!visible)return;
-    float height=h*(lyric?(layout==2?.049f:.059f):.068f),width=height*W/H;
-    float x=(w-width)*.5f,y=h*(lyric?(layout==2?.12f:.748f):.221f);
-    if(!b.draw_canvas(b.ctx,canvas,x,y,width,height,1,1,1,1))goto error;
+    float height=h*(lyric?.049f:.068f),width=height*W/H;
+    float x=(w-width)*.5f,y=h*(lyric?.12f:.221f);
+    if(!b.draw_canvas(b.ctx,canvas,x,y,width,height,1,1,1,uploadedAlpha))goto error;
     if(lyric&&lastLayout!=layout&&host->log)
         host->log(host->ctx,VISE_LOG_INFO,layout==2?VIEW("QQ lyrics: upper canvas submitted"):VIEW("QQ lyrics: normal canvas submitted"));
     lastLayout=lyric?layout:-1;
@@ -107,7 +114,7 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1 *host,vise_plugin_info_v1 *info){
     if(!vise_host_compatible(host)||!host->register_hud||!host->unregister_hud)return VISE_ERR_ABI_MISMATCH;
     if(!info)return VISE_ERR_INVALID_ARG;
     if(worker)return VISE_ERR_ALREADY_REGISTERED;
-    *info=(vise_plugin_info_v1){sizeof(*info),1,VISE_ABI_MINOR,VIEW("qqradio-titles"),VIEW("3.4"),VIEW("Local")};
+    *info=(vise_plugin_info_v1){sizeof(*info),1,VISE_ABI_MINOR,VIEW("qqradio-titles"),VIEW("3.7"),VIEW("Local")};
     HMODULE core=GetModuleHandleW(L"vise_core.dll");
     GetBridge get=core?(GetBridge)GetProcAddress(core,"vise_core_get_ui_bridge"):NULL;
     b=(Bridge){0};
@@ -124,15 +131,21 @@ VISE_PLUGIN_ENTRY(const vise_host_api_v1 *host,vise_plugin_info_v1 *info){
     if(!worker){cleanup();return VISE_ERR_INTERNAL;}
     vise_status_t ret=host->register_hud(host->ctx,draw,&saved,&token);
     if(ret!=VISE_OK){cleanup();return ret;}
-    if(host->register_tick&&host->unregister_tick&&host->invoke_native)
-        tickActive=host->register_tick(host->ctx,tick,NULL,&tickToken)==VISE_OK;
-    if(!tickActive&&host->log)host->log(host->ctx,VISE_LOG_WARN,VIEW("QQ lyrics: no script tick, using upper position"));
-    if(host->log)host->log(host->ctx,VISE_LOG_INFO,VIEW("QQ captions 3.4: DX12 HUD + lyrics registered"));
+    if(host->register_tick && host->unregister_tick && host->invoke_native)
+        carTick=host->register_tick(host->ctx,check_car,NULL,&carToken)==VISE_OK;
+    if(host->log)host->log(host->ctx,VISE_LOG_INFO,VIEW("QQ captions 3.7: DX12 HUD + lyrics registered"));
     return VISE_OK;
 }
 VISE_PLUGIN_SHUTDOWN(const vise_host_api_v1 *host){
     if(!worker)return;
-    if(tickActive)host->unregister_tick(host->ctx,tickToken);
-    tickActive=0;host->unregister_hud(host->ctx,token);
+    if(carTick)host->unregister_tick(host->ctx,carToken);
+    carTick=0;
+    host->unregister_hud(host->ctx,token);
     cleanup();
 }
+
+
+
+
+
+
